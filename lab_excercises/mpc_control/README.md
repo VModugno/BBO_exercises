@@ -1,28 +1,28 @@
-# Robotics & AI Optimization Masterclass: Laboratory Exercises
+# Model Predictive Path Integral (MPPI) Control Labs
 
-Welcome to the code repository for the Optimization Masterclass. This repository contains all the hands-on laboratory exercises for the course, transitioning from fundamental black-box heuristics to probabilistic surrogate models, and finally to advanced sampling-based Model Predictive Control (MPC).
+This repository contains three hands-on laboratory exercises focused on sampling-based Model Predictive Control (MPC). You will start by building a vectorized MPPI algorithm from scratch in NumPy to understand its core probability-weighted mechanics, and conclude by integrating your knowledge into a state-of-the-art quadruped locomotion framework.
 
 ---
 
 ## 🛠️ Environment Setup
 
-We use **Conda** to manage our environment and dependencies to ensure cross-platform compatibility.
+We use **Conda** to manage our environment and dependencies.
 
 ### 1. Create and Activate the Conda Environment
-Open your terminal and run the following commands to create a fresh environment:
+Open your terminal and create a fresh environment:
 ```bash
-conda create -n optimization_masterclass python=3.10 -y
-conda activate optimization_masterclass
+conda create -n mppi_labs python=3.10 -y
+conda activate mppi_labs
 ```
 
-### 2. Install Base Dependencies
-Install the required scientific computing, machine learning, and plotting libraries for Modules A and B:
+### 2. Install Base Dependencies (For Exercises 1 & 2)
+Install the required scientific computing and plotting libraries:
 ```bash
-conda install numpy scipy matplotlib scikit-learn -y
+conda install numpy scipy matplotlib -y
 ```
 
-### 3. Setup for Module C (Quadruped-PyMPC)
-The final exercise requires a professional robotics research codebase. You need to clone it and install it into your active Conda environment:
+### 3. Setup Quadruped-PyMPC (For Exercise 3)
+The final exercise utilizes a professional robotics research codebase. Clone it and install it into your active environment:
 ```bash
 # Clone the repository
 git clone [https://github.com/iit-DLSLab/Quadruped-PyMPC.git](https://github.com/iit-DLSLab/Quadruped-PyMPC.git)
@@ -41,47 +41,17 @@ cd ..
 
 ## 💻 Laboratory Exercises
 
-### Module A: Heuristic Black-Box Optimization
-These exercises shift your mindset away from traditional gradient-based calculus and toward function evaluations, sampling, and cost-landscape exploration.
+### Exercise 1: Kinematic MPPI (`ex1_mppi_obstacle.py`)
+**Concept:** Understanding the core MPPI exponential (Softmax) weighting loop.
+* **Task:** You will simulate 1,000 parallel trajectories for a 2D point mass. You must complete the `get_action` function by calculating the exponential weights for the evaluated trajectory costs, and using those weights to update the nominal action sequence.
+* **Run:** `python ex1_mppi_obstacle.py`
 
-* **Exercise 1: Escaping Local Minima (`ex1_rastrigin.py`)**
-  * **Task:** Implement **Pure Monte Carlo** and the **Cross-Entropy Method (CEM)** from scratch to optimize the highly non-convex Rastrigin function.
-  * **Run:** `python ex1_rastrigin.py`
-* **Exercise 2: Black-Box Inverse Kinematics (`ex2_ik.py`)**
-  * **Task:** Solve robotic **Inverse Kinematics (IK)** for a 3-DOF arm using Nelder-Mead and distance-based cost functions, avoiding the need to compute complex Jacobian matrices.
-  * **Run:** `python ex2_ik.py`
+### Exercise 2: Non-Linear Dynamic MPPI (`ex2_mppi_pendulum.py`)
+**Concept:** MPPI thrives when equations of motion are highly non-linear or when gradients vanish/explode. 
+* **Task:** You are given the non-linear physics of an underactuated inverted pendulum. You must implement a cost function in `get_action` that penalizes being away from the upright position while conserving control effort. You will also need to tune the `lambda_` (temperature) and `noise_std` parameters to successfully swing the pendulum up.
+* **Run:** `python ex2_mppi_pendulum.py`
 
-### Module B: Gaussian Processes & Bayesian Optimization
-This module transitions from pure heuristics to probabilistically modeled search, allowing us to minimize expensive hardware trials.
-
-* **Exercise 1: GP Math from Scratch (`ex1_gp_regression.py`)**
-  * **Task:** Implement the Squared Exponential (RBF) Kernel and the exact Bayesian update equations to compute a posterior distribution.
-  * **Run:** `python ex1_gp_regression.py`
-* **Exercise 2: The Acquisition Loop (`ex2_bayes_opt.py`)**
-  * **Task:** Implement the **Lower Confidence Bound (LCB)** acquisition function to balance exploration (high uncertainty) and exploitation (low mean cost) on an expensive objective function.
-  * **Run:** `python ex2_bayes_opt.py`
-* **Exercise 3: Data-Driven PD Tuning (`ex3_robot_pd_tuning.py`)**
-  * **Task:** Apply Bayesian Optimization to automatically tune the Proportional ($K_p$) and Derivative ($K_d$) gains of a simulated non-linear robotic pendulum using the ITAE cost metric in under 15 trials.
-  * **Run:** `python ex3_robot_pd_tuning.py`
-
-### Module C: Model Predictive Path Integral (MPPI) Control
-In this final module, we apply heavily parameterized, sampling-based Model Predictive Control to dynamic systems.
-
-* **Exercise 1: Kinematic MPPI (`ex1_mppi_obstacle.py`)**
-  * **Task:** Implement the core MPPI exponential (Softmax) weighting loop to navigate a 2D point mass around a circular obstacle using 1,000 parallel trajectory rollouts.
-  * **Run:** `python ex1_mppi_obstacle.py`
-* **Exercise 2: Non-Linear Dynamic MPPI (`ex2_mppi_pendulum.py`)**
-  * **Task:** Control an underactuated inverted pendulum by formulating a custom cost function and tuning the temperature ($\lambda$) parameter to successfully swing the pendulum upright.
-  * **Run:** `python ex2_mppi_pendulum.py`
-* **Exercise 3: Quadruped-PyMPC Integration (`ex3_quadruped_pympc_wrapper.py`)**
-  * **Task:** Transition to a state-of-the-art Quadruped locomotion framework. Write a wrapper script that commands the robot into a continuous banking turn, observing how the optimizer dynamically adjusts Ground Reaction Forces (GRFs) and footholds.
-  * **Run:** `python ex3_quadruped_pympc_wrapper.py` (Must be run inside or alongside the `Quadruped-PyMPC` directory).
-
----
-
-## 🧠 Core Learning Outcomes
-By completing these modules, you will be able to:
-1. Formulate complex robotic tasks as objective cost functions.
-2. Select and deploy the appropriate derivative-free solver based on landscape condition and time constraints.
-3. Build probabilistic surrogate models to represent uncertainty in physical systems.
-4. Program real-time Active Learning agents and sampling-based MPC controllers to drive highly non-linear, constrained hardware.
+### Exercise 3: Quadruped-PyMPC Integration (`ex3_quadruped_pympc_wrapper.py`)
+**Concept:** Transitioning from toy environments to a professional robotics codebase.
+* **Task:** Place `ex3_quadruped_pympc_wrapper.py` in the root of the cloned `Quadruped-PyMPC` repository (or ensure it is in your Python path). You need to modify the `generate_circular_reference` function to command the robot into a continuous banking turn (e.g., providing a forward velocity and a yaw rate). Observe how the optimization-based MPC automatically adjusts Ground Reaction Forces (GRF) and footholds to prevent the robot from falling over.
+* **Run:** `python ex3_quadruped_pympc_wrapper.py`
